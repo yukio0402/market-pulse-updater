@@ -10,6 +10,11 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+if __package__:
+    from .monthly_reer import month_end_reer
+else:
+    from monthly_reer import month_end_reer
+
 
 BOND_COLUMNS: tuple[str, ...] = (
     "US10Y",
@@ -93,6 +98,16 @@ def snapshot_calendar_errors(
     for parsed, row in dated_rows:
         if parsed < cutoff or parsed.weekday() < 5:
             continue
+        try:
+            observations = month_end_reer(parsed, row)
+        except ValueError as exc:
+            errors.append(str(exc))
+            observations = {}
+        if not observations or any(
+            raw and raw.strip() for column, raw in row.items()
+            if column != "Date" and column not in observations
+        ):
+            errors.append(f"recent weekend row {parsed} must contain only month-end REER observations")
         populated = [column for column in BOND_COLUMNS if _numeric(row.get(column))]
         if populated:
             weekend_hits.append(f"{parsed}:{','.join(populated)}")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove recent weekend rows before a market snapshot is published."""
+"""Remove weekend trading data while preserving month-end BIS observations."""
 
 from __future__ import annotations
 
@@ -13,8 +13,10 @@ from pathlib import Path
 
 if __package__:
     from .benchmark_weekends import BENCHMARK_COLUMNS, is_weekend_date
+    from .monthly_reer import month_end_reer
 else:
     from benchmark_weekends import BENCHMARK_COLUMNS, is_weekend_date
+    from monthly_reer import month_end_reer
 
 
 BOND_COLUMNS: tuple[str, ...] = (
@@ -57,9 +59,7 @@ def normalize_market_csv(path: Path, tail_days: int) -> tuple[int, list[date]]:
     if not parsed_dates:
         raise ValueError(f"{path} has no valid Date rows")
 
-    # Anchor the cleanup window to the latest date that will remain after all
-    # weekend rows are removed. This keeps the normalizer's cutoff identical to
-    # the validator's cutoff, including the oldest boundary day.
+    # Anchor the cleanup window to the latest exchange business day.
     business_dates = [parsed for parsed in parsed_dates if parsed.weekday() < 5]
     latest_market = max(business_dates) if business_dates else max(parsed_dates)
     cutoff = latest_market - timedelta(days=tail_days - 1)
@@ -84,15 +84,26 @@ def normalize_market_csv(path: Path, tail_days: int) -> tuple[int, list[date]]:
         if parsed < cutoff or parsed.weekday() < 5:
             normalized_rows.append(row)
             continue
+
+        # BIS labels a published monthly index with the calendar month-end.
+        # Keep only those observed cells, even on a Saturday or Sunday.
+        observations = month_end_reer(parsed, row)
+        if observations:
+            for column in fieldnames:
+                if column != "Date" and column not in observations and row.get(column):
+                    row[column] = ""
+                    cleared += 1
+                    cleared_dates.add(parsed)
+            normalized_rows.append(row)
+            continue
+
         for column in BOND_COLUMNS:
             if (row.get(column) or "").strip():
                 row[column] = ""
                 cleared += 1
 
-        # Provider timestamps can place Friday's final quote on Saturday and
-        # can also create weekend-only FX or bond rows. A daily market snapshot
-        # must remain keyed to exchange business dates, so remove every recent
-        # weekend row instead of retaining a partially populated synthetic day.
+        # Remove weekend rows with no monthly observations, including
+        # provider timestamps that place Friday's closing quotes on Saturday.
         cleared_dates.add(parsed)
         continue
 

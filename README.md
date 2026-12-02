@@ -23,10 +23,11 @@ dashboard runs at 05:30, 07:00, 08:47, 16:17, and 17:37 JST.
 - The company snapshot is fetched and validated before either repository moves.
 - Duplicate dates, unsorted rows, stale series, internal gaps, non-positive
   prices, and isolated scale anomalies fail the run.
-- Recent weekend rows are removed before validation, including rows where a
-  provider timestamp placed Friday equity/FX values on Saturday. Sovereign
-  yields retain business-day daily cadence without synthetic weekend points,
-  and the snapshot date remains anchored to the latest exchange business day.
+- Recent weekend rows are removed before validation. On a weekend month-end,
+  the six BIS broad real effective exchange rate series keep their published
+  observations on the original date. Daily equity, FX and sovereign yield
+  values are cleared from that row. The latest snapshot date remains anchored
+  to the latest exchange business day.
 - Weekend or future-dated final rows, future bond observations, and any recent
   weekend bond observations that remain after normalization fail the run,
   including forced refreshes.
