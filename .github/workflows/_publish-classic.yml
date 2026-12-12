@@ -117,6 +117,13 @@ jobs:
             webapp/data/market.csv \
             webapp/data/analyst_targets.csv
 
+      - name: Reconcile DAX and SMI closes in the classic target only
+        working-directory: target
+        run: |
+          git show HEAD:data/market.csv > "$RUNNER_TEMP/previous-market.csv"
+          python scripts/european_closes.py --previous "$RUNNER_TEMP/previous-market.csv"
+          python scripts/write_health.py
+
       - name: Validate classic snapshot
         run: python source/scripts/validate_market_data.py target/data/market.csv
 
