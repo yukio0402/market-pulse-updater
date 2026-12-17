@@ -16,6 +16,7 @@ SNAPSHOT_FILES = (
     "webapp/public/analyst_targets.csv",
     "webapp/public/health.json",
     "webapp/public/trillion_static.json",
+    "webapp/public/stock_insights.json",
     "webapp/data/market.csv",
     "webapp/data/analyst_targets.csv",
 )

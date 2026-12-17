@@ -90,6 +90,14 @@ jobs:
           --output webapp/public/trillion_static.json
           --required-key items
 
+      - name: Refresh optional stock fundamentals
+        run: >
+          python updater/scripts/run_optional_json.py
+          --cwd company
+          --script scripts/fetch_stock_insights.py
+          --output webapp/public/stock_insights.json
+          --required-key symbols
+
       - name: Validate company snapshot
         run: |
           python company/scripts/write_health.py
@@ -118,6 +126,7 @@ jobs:
               webapp/public/market.csv \
               webapp/public/analyst_targets.csv \
               webapp/public/health.json \
+              webapp/public/stock_insights.json \
               webapp/public/trillion_static.json \
               webapp/data/market.csv \
               webapp/data/analyst_targets.csv \
@@ -160,6 +169,7 @@ jobs:
               webapp/public/market.csv \
               webapp/public/analyst_targets.csv \
               webapp/public/health.json \
+              webapp/public/stock_insights.json \
               webapp/public/trillion_static.json \
               webapp/data/market.csv \
               webapp/data/analyst_targets.csv \

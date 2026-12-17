@@ -114,6 +114,7 @@ jobs:
             webapp/public/market.csv \
             webapp/public/analyst_targets.csv \
             webapp/public/health.json \
+            webapp/public/stock_insights.json \
             webapp/data/market.csv \
             webapp/data/analyst_targets.csv
 
@@ -149,6 +150,7 @@ jobs:
               webapp/public/market.csv \
               webapp/public/analyst_targets.csv \
               webapp/public/health.json \
+              webapp/public/stock_insights.json \
               webapp/data/market.csv \
               webapp/data/analyst_targets.csv \
               webapp/market-dashboard-single.html
